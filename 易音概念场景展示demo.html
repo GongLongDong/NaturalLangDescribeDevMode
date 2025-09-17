@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>易音 - 概念场景展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 场景展示区块样式 */
+        .scene-display {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .scene-content {
+            display: flex;
+            min-height: 300px;
+        }
+
+        .main-scene-image {
+            width: 60%;
+            position: relative;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-scene-image img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .scene-description-column {
+            width: 40%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .scene-description {
+            font-size: 16px;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        /* 场景其他概念链接样式 */
+        .scene-concepts {
+            margin-top: 16px;
+        }
+
+        .concept-link {
+            color: #007bff;
+            text-decoration: underline;
+            cursor: pointer;
+            display: block;
+            margin-bottom: 8px;
+            transition: color 0.2s ease;
+        }
+
+        .concept-link:hover {
+            color: #0056b3;
+        }
+
+        /* 浮动切换面板样式 */
+        .floating-controls {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            width: 50px;
+            padding: 8px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .control-button {
+            width: 50px;
+            height: 30px;
+            border: 1px solid #ddd;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .control-button:hover {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .thumbnail {
+            width: 50px !important;
+            height: 30px !important;
+            max-width: 50px;
+            max-height: 30px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            object-fit: cover;
+            transition: all 0.2s ease;
+        }
+
+        .thumbnail:hover {
+            border-color: #007bff;
+            transform: scale(1.1);
+        }
+
+        .thumbnail.active {
+            border-color: #007bff;
+            border-width: 2px;
+        }
+
+        /* 概念信息区块样式 */
+        .concept-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .concept-sound {
+            font-size: 24px;
+            color: #007bff;
+            font-weight: bold;
+            min-width: 120px;
+        }
+
+        .concept-description {
+            font-size: 16px;
+            color: #333;
+            flex: 1;
+        }
+
+        .concept-reason {
+            font-size: 14px;
+            color: #666;
+            min-width: 200px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .concept-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .concept-sound,
+            .concept-description,
+            .concept-reason {
+                min-width: auto;
+            }
+
+            .scene-content {
+                flex-direction: column;
+            }
+
+            .main-scene-image,
+            .scene-description-column {
+                width: 100%;
+            }
+
+            .floating-controls {
+                position: static;
+                transform: none;
+                flex-direction: row;
+                justify-content: center;
+                width: 100%;
+                padding: 10px;
+                background: rgba(0, 0, 0, 0.05);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 场景展示区块 -->
+        <div class="scene-display">
+            <div class="scene-content">
+                <div class="main-scene-image">
+                    <img id="mainSceneImage" src="https://picsum.photos/id/1/200/300" alt="当前场景">
+                    
+                    <!-- 浮动切换面板 -->
+                    <div class="floating-controls">
+                        <div class="control-button" id="prevButton">↑</div>
+                        <div id="thumbnailsContainer"></div>
+                        <div class="control-button" id="nextButton">↓</div>
+                    </div>
+                </div>
+                
+                <div class="scene-description-column">
+                    <div class="scene-description" id="sceneDescription">场景描述1</div>
+                    <div class="scene-concepts" id="sceneConcepts"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 概念信息区块 -->
+        <div class="concept-info">
+            <div class="concept-sound" id="conceptSound">概念名称</div>
+            <div class="concept-description" id="conceptDescription">概念描述</div>
+            <div class="concept-reason" id="conceptReason">概念缘由</div>
+        </div>
+    </div>
+
+    <script>
+        // 概念数据模块
+        class 概念数据模块 {
+            constructor() {
+                this.概念数据库 = {
+                    "concept_001": {
+                        id: "concept_001",
+                        音: "概念名称",
+                        描述: "概念描述",
+                        缘由: "概念缘由"
+                    },
+                    "concept_002": {
+                        id: "concept_002",
+                        音: "相关概念A",
+                        描述: "相关概念A的描述",
+                        缘由: "相关概念A的缘由"
+                    },
+                    "concept_003": {
+                        id: "concept_003",
+                        音: "相关概念B",
+                        描述: "相关概念B的描述",
+                        缘由: "相关概念B的缘由"
+                    },
+                    "concept_004": {
+                        id: "concept_004",
+                        音: "相关概念C",
+                        描述: "相关概念C的描述",
+                        缘由: "相关概念C的缘由"
+                    },
+                    "concept_005": {
+                        id: "concept_005",
+                        音: "相关概念D",
+                        描述: "相关概念D的描述",
+                        缘由: "相关概念D的缘由"
+                    },
+                    "concept_006": {
+                        id: "concept_006",
+                        音: "相关概念E",
+                        描述: "相关概念E的描述",
+                        缘由: "相关概念E的缘由"
+                    },
+                    "concept_007": {
+                        id: "concept_007",
+                        音: "相关概念F",
+                        描述: "相关概念F的描述",
+                        缘由: "相关概念F的缘由"
+                    },
+                    "concept_008": {
+                        id: "concept_008",
+                        音: "相关概念G",
+                        描述: "相关概念G的描述",
+                        缘由: "相关概念G的缘由"
+                    },
+                    "concept_009": {
+                        id: "concept_009",
+                        音: "相关概念H",
+                        描述: "相关概念H的描述",
+                        缘由: "相关概念H的缘由"
+                    },
+                    "concept_010": {
+                        id: "concept_010",
+                        音: "相关概念I",
+                        描述: "相关概念I的描述",
+                        缘由: "相关概念I的缘由"
+                    }
+                };
+
+                this.概念场景关系数据库 = {
+                    "concept_001": ["scene_001", "scene_002", "scene_003", "scene_004", "scene_005"],
+                    "concept_002": ["scene_001"],
+                    "concept_003": ["scene_001"],
+                    "concept_004": ["scene_002"],
+                    "concept_005": ["scene_002"],
+                    "concept_006": ["scene_003"],
+                    "concept_007": ["scene_004"],
+                    "concept_008": ["scene_004"],
+                    "concept_009": ["scene_004"],
+                    "concept_010": ["scene_005"]
+                };
+            }
+
+            获取概念详情(概念ID) {
+                const 概念 = this.概念数据库[概念ID];
+                if (概念) {
+                    return { 成功: true, 数据: 概念, 错误信息: null };
+                } else {
+                    return { 成功: false, 数据: null, 错误信息: "概念不存在" };
+                }
+            }
+
+            获取场景的概念列表(场景ID) {
+                const 概念列表 = [];
+                for (const [概念ID, 场景列表] of Object.entries(this.概念场景关系数据库)) {
+                    if (场景列表.includes(场景ID)) {
+                        const 概念 = this.概念数据库[概念ID];
+                        if (概念) {
+                            概念列表.push(概念);
+                        }
+                    }
+                }
+                return { 成功: true, 数据: 概念列表, 错误信息: null };
+            }
+        }
+
+        // 场景数据模块
+        class 场景数据模块 {
+            constructor() {
+                this.场景数据库 = {
+                    "scene_001": {
+                        id: "scene_001",
+                        场景图: "https://picsum.photos/id/1/200/300",
+                        描述: "场景描述1"
+                    },
+                    "scene_002": {
+                        id: "scene_002",
+                        场景图: "https://picsum.photos/id/2/200/300",
+                        描述: "场景描述2"
+                    },
+                    "scene_003": {
+                        id: "scene_003",
+                        场景图: "https://picsum.photos/id/3/200/300",
+                        描述: "场景描述3"
+                    },
+                    "scene_004": {
+                        id: "scene_004",
+                        场景图: "https://picsum.photos/id/4/200/300",
+                        描述: "场景描述4"
+                    },
+                    "scene_005": {
+                        id: "scene_005",
+                        场景图: "https://picsum.photos/id/5/200/300",
+                        描述: "场景描述5"
+                    }
+                };
+            }
+
+            获取场景详情(场景ID) {
+                const 场景 = this.场景数据库[场景ID];
+                if (场景) {
+                    return { 成功: true, 数据: 场景, 错误信息: null };
+                } else {
+                    return { 成功: false, 数据: null, 错误信息: "场景不存在" };
+                }
+            }
+
+            获取概念的场景列表(概念ID) {
+                const 概念数据模块实例 = new 概念数据模块();
+                const 场景ID列表 = 概念数据模块实例.概念场景关系数据库[概念ID];
+                if (场景ID列表) {
+                    const 场景列表 = 场景ID列表.map(id => this.场景数据库[id]);
+                    return { 成功: true, 数据: 场景列表, 错误信息: null };
+                } else {
+                    return { 成功: false, 数据: null, 错误信息: "概念场景关系不存在" };
+                }
+            }
+        }
+
+        // 初始化模块
+        const 概念数据模块实例 = new 概念数据模块();
+        const 场景数据模块实例 = new 场景数据模块();
+
+        // 当前状态
+        let $当前概念ID = "concept_001";
+        let $当前场景ID = "scene_001";
+        let $当前概念 = null;
+        let $当前场景 = null;
+        let $当前场景索引 = 0;
+        let hoverTimeout = null;
+
+        // 初始化页面
+        function 初始化页面() {
+            // 获取当前概念详情
+            const 概念结果 = 概念数据模块实例.获取概念详情($当前概念ID);
+            if (概念结果.成功) {
+                $当前概念 = 概念结果.数据;
+                
+                // 获取概念的场景列表
+                const 场景列表结果 = 场景数据模块实例.获取概念的场景列表($当前概念ID);
+                if (场景列表结果.成功) {
+                    $当前概念.场景列表 = 场景列表结果.数据;
+                    
+                    // 获取当前场景详情
+                    const 场景结果 = 场景数据模块实例.获取场景详情($当前场景ID);
+                    if (场景结果.成功) {
+                        $当前场景 = 场景结果.数据;
+                        
+                        // 获取场景的概念列表
+                        const 概念列表结果 = 概念数据模块实例.获取场景的概念列表($当前场景ID);
+                        if (概念列表结果.成功) {
+                            $当前场景.概念列表 = 概念列表结果.数据;
+                            
+                            // 更新页面显示
+                            更新概念显示();
+                            更新场景显示();
+                            更新缩略图();
+                        }
+                    }
+                }
+            }
+        }
+
+        // 更新概念显示
+        function 更新概念显示() {
+            document.getElementById('conceptSound').textContent = $当前概念.音;
+            document.getElementById('conceptDescription').textContent = $当前概念.描述;
+            document.getElementById('conceptReason').textContent = $当前概念.缘由;
+        }
+
+        // 更新场景显示
+        function 更新场景显示() {
+            const mainImage = document.getElementById('mainSceneImage');
+            const sceneDescription = document.getElementById('sceneDescription');
+            const sceneConcepts = document.getElementById('sceneConcepts');
+            
+            // 淡出效果
+            mainImage.style.opacity = '0';
+            sceneDescription.style.opacity = '0';
+            sceneConcepts.style.opacity = '0';
+            
+            setTimeout(() => {
+                mainImage.src = $当前场景.场景图;
+                mainImage.alt = $当前场景.描述;
+                sceneDescription.textContent = $当前场景.描述;
+                
+                // 更新场景其他概念链接
+                sceneConcepts.innerHTML = '';
+                if ($当前场景.概念列表) {
+                    $当前场景.概念列表.forEach(概念 => {
+                        if (概念.id !== $当前概念ID) {
+                            const link = document.createElement('a');
+                            link.className = 'concept-link';
+                            link.textContent = 概念.描述;
+                            link.onclick = () => 切换概念(概念.id);
+                            sceneConcepts.appendChild(link);
+                        }
+                    });
+                }
+                
+                // 淡入效果
+                mainImage.style.opacity = '1';
+                sceneDescription.style.opacity = '1';
+                sceneConcepts.style.opacity = '1';
+            }, 150);
+        }
+
+        // 更新缩略图
+        function 更新缩略图() {
+            const thumbnailsContainer = document.getElementById('thumbnailsContainer');
+            thumbnailsContainer.innerHTML = '';
+            
+            if ($当前概念.场景列表) {
+                $当前概念.场景列表.forEach((场景, index) => {
+                    const thumbnail = document.createElement('img');
+                    thumbnail.src = 场景.场景图;
+                    thumbnail.alt = 场景.描述;
+                    thumbnail.className = 'thumbnail';
+                    if (场景.id === $当前场景ID) {
+                        thumbnail.classList.add('active');
+                        $当前场景索引 = index;
+                    }
+                    
+                    // 点击事件
+                    thumbnail.addEventListener('click', () => {
+                        切换场景(场景.id);
+                    });
+                    
+                    // 悬停事件
+                    thumbnail.addEventListener('mouseenter', () => {
+                        clearTimeout(hoverTimeout);
+                        hoverTimeout = setTimeout(() => {
+                            切换场景(场景.id);
+                        }, 500);
+                    });
+                    
+                    thumbnailsContainer.appendChild(thumbnail);
+                });
+            }
+        }
+
+        // 切换场景
+        function 切换场景(场景ID) {
+            $当前场景ID = 场景ID;
+            const 场景结果 = 场景数据模块实例.获取场景详情($当前场景ID);
+            if (场景结果.成功) {
+                $当前场景 = 场景结果.数据;
+                
+                // 获取场景的概念列表
+                const 概念列表结果 = 概念数据模块实例.获取场景的概念列表($当前场景ID);
+                if (概念列表结果.成功) {
+                    $当前场景.概念列表 = 概念列表结果.数据;
+                    更新场景显示();
+                    更新缩略图();
+                }
+            }
+        }
+
+        // 切换概念
+        function 切换概念(概念ID) {
+            $当前概念ID = 概念ID;
+            
+            // 获取概念详情
+            const 概念结果 = 概念数据模块实例.获取概念详情($当前概念ID);
+            if (概念结果.成功) {
+                $当前概念 = 概念结果.数据;
+                
+                // 获取概念的场景列表
+                const 场景列表结果 = 场景数据模块实例.获取概念的场景列表($当前概念ID);
+                if (场景列表结果.成功) {
+                    $当前概念.场景列表 = 场景列表结果.数据;
+                    
+                    // 切换到第一个场景
+                    if ($当前概念.场景列表.length > 0) {
+                        $当前场景ID = $当前概念.场景列表[0].id;
+                        $当前场景 = $当前概念.场景列表[0];
+                        
+                        // 获取场景的概念列表
+                        const 概念列表结果 = 概念数据模块实例.获取场景的概念列表($当前场景ID);
+                        if (概念列表结果.成功) {
+                            $当前场景.概念列表 = 概念列表结果.数据;
+                        }
+                    }
+                    
+                    // 更新显示
+                    更新概念显示();
+                    更新场景显示();
+                    更新缩略图();
+                }
+            }
+        }
+
+        // 上一个场景
+        function 上一个场景() {
+            if ($当前概念.场景列表 && $当前概念.场景列表.length > 0) {
+                const 新索引 = $当前场景索引 > 0 ? $当前场景索引 - 1 : $当前概念.场景列表.length - 1;
+                切换场景($当前概念.场景列表[新索引].id);
+            }
+        }
+
+        // 下一个场景
+        function 下一个场景() {
+            if ($当前概念.场景列表 && $当前概念.场景列表.length > 0) {
+                const 新索引 = $当前场景索引 < $当前概念.场景列表.length - 1 ? $当前场景索引 + 1 : 0;
+                切换场景($当前概念.场景列表[新索引].id);
+            }
+        }
+
+        // 事件绑定
+        document.getElementById('prevButton').addEventListener('click', 上一个场景);
+        document.getElementById('nextButton').addEventListener('click', 下一个场景);
+
+        // 悬停事件
+        document.getElementById('prevButton').addEventListener('mouseenter', () => {
+            clearTimeout(hoverTimeout);
+            hoverTimeout = setTimeout(() => {
+                上一个场景();
+            }, 500);
+        });
+
+        document.getElementById('nextButton').addEventListener('mouseenter', () => {
+            clearTimeout(hoverTimeout);
+            hoverTimeout = setTimeout(() => {
+                下一个场景();
+            }, 500);
+        });
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', 初始化页面);
+    </script>
+</body>
+</html>

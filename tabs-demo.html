@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabs组件扩展Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .demo-section {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .demo-title {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* 基础Tabs样式 */
+        .tabs-container {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .tabs-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+        }
+        
+        .tabs-header.vertical {
+            flex-direction: column;
+            border-bottom: none;
+            border-right: 1px solid #ddd;
+            min-width: 120px;
+        }
+        
+        .tabs-header.floating {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            opacity: 0.3;
+            transition: opacity 0.3s ease;
+        }
+        
+        .tabs-header.floating:hover {
+            opacity: 1.0;
+        }
+        
+        .tabs-header.floating .tab-item.active {
+            opacity: 0.8;
+        }
+        
+        .tabs-header.floating-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            background: transparent;
+            flex-direction: column;
+            min-width: 120px;
+            height: 100%;
+            justify-content: space-evenly;
+            padding: 10px 5px;
+            gap: 10px;
+        }
+        
+        .tabs-header.floating-left .tab-item {
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: background-color 0.3s ease;
+        }
+        
+        .tabs-header.floating-left .tab-item:hover {
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .tabs-header.floating-left .tab-item.active {
+            background: rgba(0,123,255,0.8);
+            color: white;
+        }
+        
+        .tabs-header.floating-left .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .tabs-header.floating-left .tab-thumb {
+            width: 50px;
+            height: 35px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        
+        .thumb-blue {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+        }
+        
+        .thumb-green {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+        }
+        
+        .thumb-red {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+        
+        .tabs-header.floating-left .tab-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tabs-header.floating-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            flex-direction: column;
+            min-width: 120px;
+            height: 100%;
+            justify-content: space-evenly;
+            padding: 10px 5px;
+            gap: 10px;
+        }
+        
+        .tabs-header.floating-right .tab-item {
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: background-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .tabs-header.floating-right .tab-item:hover {
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .tabs-header.floating-right .tab-item.active {
+            background: rgba(0,123,255,0.8);
+            color: white;
+        }
+        
+        .tabs-header.floating-right .tab-thumb {
+            width: 50px;
+            height: 35px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        
+        .tabs-header.floating-right .tab-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .image-gallery {
+            text-align: center;
+        }
+        
+        .main-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        
+        .main-blue {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+        }
+        
+        .main-green {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+        }
+        
+        .main-red {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+        
+        .tab-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: all 0.3s;
+        }
+        
+        .tab-item:hover {
+            background-color: #e9ecef;
+        }
+        
+        .tab-item.active {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .tabs-content {
+            padding: 20px;
+            min-height: 200px;
+        }
+        
+        /* 纵向布局 */
+        .tabs-vertical {
+            display: flex;
+        }
+        
+        .tabs-vertical .tabs-content {
+            flex: 1;
+        }
+        
+        /* 浮动布局 */
+        .tabs-floating {
+            position: relative;
+        }
+        
+        /* 下方布局 */
+        .tabs-bottom .tabs-header {
+            border-bottom: none;
+            border-top: 1px solid #ddd;
+            order: 2;
+        }
+        
+        .tabs-bottom .tabs-content {
+            order: 1;
+        }
+        
+        /* 内容样式 */
+        .content-item {
+            display: none;
+        }
+        
+        .content-item.active {
+            display: block;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .product-card h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        
+        .product-card .price {
+            color: #007bff;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <h1>Tabs组件扩展Demo</h1>
+    <p>展示不同样式定义的tabs组件效果</p>
+
+    <!-- 1. 基础Tabs -->
+    <div class="demo-section">
+        <h2 class="demo-title">1. 基础Tabs (默认样式)</h2>
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-item active" onclick="switchTab('basic', 'products')">商品列表</button>
+                <button class="tab-item" onclick="switchTab('basic', 'categories')">分类管理</button>
+                <button class="tab-item" onclick="switchTab('basic', 'orders')">订单管理</button>
+            </div>
+            <div class="tabs-content">
+                <div id="basic-products" class="content-item active">
+                    <h3>商品列表</h3>
+                    <div class="product-grid">
+                        <div class="product-card">
+                            <h4>iPhone 15</h4>
+                            <div class="price">¥5999</div>
+                            <button class="btn">立即购买</button>
+                        </div>
+                        <div class="product-card">
+                            <h4>MacBook Pro</h4>
+                            <div class="price">¥12999</div>
+                            <button class="btn">立即购买</button>
+                        </div>
+                        <div class="product-card">
+                            <h4>iPad Air</h4>
+                            <div class="price">¥4399</div>
+                            <button class="btn" disabled>缺货中</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="basic-categories" class="content-item">
+                    <h3>分类管理</h3>
+                    <p>这里是分类管理的内容...</p>
+                </div>
+                <div id="basic-orders" class="content-item">
+                    <h3>订单管理</h3>
+                    <p>这里是订单管理的内容...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 纵向布局 - 左侧 -->
+    <div class="demo-section">
+        <h2 class="demo-title">2. 纵向布局 - 左侧</h2>
+        <div class="tabs-container tabs-vertical">
+            <div class="tabs-header vertical">
+                <button class="tab-item active" onclick="switchTab('vertical', 'products')">商品列表</button>
+                <button class="tab-item" onclick="switchTab('vertical', 'categories')">分类管理</button>
+                <button class="tab-item" onclick="switchTab('vertical', 'orders')">订单管理</button>
+            </div>
+            <div class="tabs-content">
+                <div id="vertical-products" class="content-item active">
+                    <h3>商品列表</h3>
+                    <p>纵向布局的商品列表内容...</p>
+                </div>
+                <div id="vertical-categories" class="content-item">
+                    <h3>分类管理</h3>
+                    <p>纵向布局的分类管理内容...</p>
+                </div>
+                <div id="vertical-orders" class="content-item">
+                    <h3>订单管理</h3>
+                    <p>纵向布局的订单管理内容...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 纵向布局 - 右侧 -->
+    <div class="demo-section">
+        <h2 class="demo-title">3. 纵向布局 - 右侧</h2>
+        <div class="tabs-container tabs-vertical">
+            <div class="tabs-content">
+                <div id="right-products" class="content-item active">
+                    <h3>商品列表</h3>
+                    <p>右侧标签布局的商品列表内容...</p>
+                </div>
+                <div id="right-categories" class="content-item">
+                    <h3>分类管理</h3>
+                    <p>右侧标签布局的分类管理内容...</p>
+                </div>
+                <div id="right-orders" class="content-item">
+                    <h3>订单管理</h3>
+                    <p>右侧标签布局的订单管理内容...</p>
+                </div>
+            </div>
+            <div class="tabs-header vertical">
+                <button class="tab-item active" onclick="switchTab('right', 'products')">商品列表</button>
+                <button class="tab-item" onclick="switchTab('right', 'categories')">分类管理</button>
+                <button class="tab-item" onclick="switchTab('right', 'orders')">订单管理</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 浮动布局 -->
+    <div class="demo-section">
+        <h2 class="demo-title">4. 浮动布局 (水平排列)</h2>
+        <div class="tabs-container tabs-floating">
+            <div class="tabs-header floating">
+                <button class="tab-item active" onclick="switchTab('floating', 'products')">商品</button>
+                <button class="tab-item" onclick="switchTab('floating', 'categories')">分类</button>
+                <button class="tab-item" onclick="switchTab('floating', 'orders')">订单</button>
+            </div>
+            <div class="tabs-content">
+                <div id="floating-products" class="content-item active">
+                    <h3>商品列表</h3>
+                    <p>浮动标签的商品列表内容，默认透明度0.3，悬停时变为1.0，激活时保持0.8...</p>
+                </div>
+                <div id="floating-categories" class="content-item">
+                    <h3>分类管理</h3>
+                    <p>浮动标签的分类管理内容...</p>
+                </div>
+                <div id="floating-orders" class="content-item">
+                    <h3>订单管理</h3>
+                    <p>浮动标签的订单管理内容...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 左侧浮动纵向布局 - 图片缩略图 -->
+    <div class="demo-section">
+        <h2 class="demo-title">5. 左侧浮动纵向布局 - 图片缩略图</h2>
+        <div class="tabs-container tabs-floating">
+            <div class="tabs-header floating-left">
+                <button class="tab-item active" onclick="switchTab('floating-left', 'products')">
+                    <div class="tab-thumb thumb-blue"></div>
+                    <span>商品</span>
+                </button>
+                <button class="tab-item" onclick="switchTab('floating-left', 'categories')">
+                    <div class="tab-thumb thumb-green"></div>
+                    <span>分类</span>
+                </button>
+                <button class="tab-item" onclick="switchTab('floating-left', 'orders')">
+                    <div class="tab-thumb thumb-red"></div>
+                    <span>订单</span>
+                </button>
+            </div>
+            <div class="tabs-content">
+                <div id="floating-left-products" class="content-item active">
+                    <h3>商品展示</h3>
+                    <div class="image-gallery">
+                        <div class="main-image main-blue"></div>
+                        <p>这是商品详情页面，展示商品的详细信息...</p>
+                    </div>
+                </div>
+                <div id="floating-left-categories" class="content-item">
+                    <h3>分类管理</h3>
+                    <div class="image-gallery">
+                        <div class="main-image main-green"></div>
+                        <p>这是分类管理页面，展示商品分类信息...</p>
+                    </div>
+                </div>
+                <div id="floating-left-orders" class="content-item">
+                    <h3>订单管理</h3>
+                    <div class="image-gallery">
+                        <div class="main-image main-red"></div>
+                        <p>这是订单管理页面，展示订单信息...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. 右侧浮动纵向布局 - 图片缩略图 -->
+    <div class="demo-section">
+        <h2 class="demo-title">6. 右侧浮动纵向布局 - 图片缩略图</h2>
+        <div class="tabs-container tabs-floating">
+            <div class="tabs-header floating-right">
+                <button class="tab-item active" onclick="switchTab('floating-right', 'products')">
+                    <div class="tab-thumb thumb-blue"></div>
+                    <span>商品</span>
+                </button>
+                <button class="tab-item" onclick="switchTab('floating-right', 'categories')">
+                    <div class="tab-thumb thumb-green"></div>
+                    <span>分类</span>
+                </button>
+                <button class="tab-item" onclick="switchTab('floating-right', 'orders')">
+                    <div class="tab-thumb thumb-red"></div>
+                    <span>订单</span>
+                </button>
+            </div>
+            <div class="tabs-content">
+                <div id="floating-right-products" class="content-item active">
+                    <h3>商品展示</h3>
+                    <div class="image-gallery">
+                        <div class="main-image main-blue"></div>
+                        <p>这是商品详情页面，展示商品的详细信息...</p>
+                    </div>
+                </div>
+                <div id="floating-right-categories" class="content-item">
+                    <h3>分类管理</h3>
+                    <div class="image-gallery">
+                        <div class="main-image main-green"></div>
+                        <p>这是分类管理页面，展示商品分类信息...</p>
+                    </div>
+                </div>
+                <div id="floating-right-orders" class="content-item">
+                    <h3>订单管理</h3>
+                    <div class="image-gallery">
+                        <div class="main-image main-red"></div>
+                        <p>这是订单管理页面，展示订单信息...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. 下方布局 -->
+    <div class="demo-section">
+        <h2 class="demo-title">7. 下方布局</h2>
+        <div class="tabs-container tabs-bottom">
+            <div class="tabs-content">
+                <div id="bottom-products" class="content-item active">
+                    <h3>商品列表</h3>
+                    <p>下方标签的商品列表内容...</p>
+                </div>
+                <div id="bottom-categories" class="content-item">
+                    <h3>分类管理</h3>
+                    <p>下方标签的分类管理内容...</p>
+                </div>
+                <div id="bottom-orders" class="content-item">
+                    <h3>订单管理</h3>
+                    <p>下方标签的订单管理内容...</p>
+                </div>
+            </div>
+            <div class="tabs-header">
+                <button class="tab-item active" onclick="switchTab('bottom', 'products')">商品列表</button>
+                <button class="tab-item" onclick="switchTab('bottom', 'categories')">分类管理</button>
+                <button class="tab-item" onclick="switchTab('bottom', 'orders')">订单管理</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(container, tabName) {
+            // 隐藏所有内容
+            const contents = document.querySelectorAll(`#${container}-products, #${container}-categories, #${container}-orders`);
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 移除所有标签的激活状态
+            const tabs = document.querySelectorAll(`[onclick*="switchTab('${container}'"]`);
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示选中的内容
+            document.getElementById(`${container}-${tabName}`).classList.add('active');
+            
+            // 激活选中的标签
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>布局自然语言编辑器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+        }
+
+        .editor-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #ddd;
+        }
+
+        .preview-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: #f8f9fa;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+        }
+
+        .editor {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+        }
+
+        .preview {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .col {
+            flex: 1;
+            padding: 5px;
+            background: white;
+            margin: 2px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .btn-primary {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .syntax-highlight {
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .variable {
+            color: #e83e8c;
+        }
+
+        .container {
+            color: #28a745;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 5px;
+            border-radius: 4px;
+            margin: 5px 0;
+        }
+
+        .example {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>布局自然语言编辑器</h1>
+        <div>
+            <button class="btn btn-primary" onclick="parseAndPreview()">预览</button>
+            <button class="btn btn-secondary" onclick="clearEditor()">清空</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="editor-panel">
+            <div class="panel-header">编辑器</div>
+            <textarea id="editor" class="editor" placeholder="请输入布局描述...">｜logo｜导航｜用户｜
+—
+｜:如果({用户.是否登录})
+  欢迎，{用户.姓名}
+:否则
+  请先登录｜
+—
+｜商品1｜商品2｜商品3｜
+—
+｜footer｜</textarea>
+        </div>
+
+        <div class="preview-panel">
+            <div class="panel-header">预览</div>
+            <div id="preview" class="preview">
+                <div class="example">
+                    <strong>语法说明：</strong><br>
+                    • ｜内容｜ = 容器<br>
+                    • — = 分隔符<br>
+                    • {变量名} = 变量<br>
+                    • :如果(条件) = 判断<br>
+                    • :循环(变量 in 数据) = 循环
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 语法解析器
+        function parseLayout(text) {
+            const lines = text.split('\n');
+            const blocks = [];
+            let currentBlock = [];
+            
+            for (let line of lines) {
+                line = line.trim();
+                if (line === '—' || line === '——————————') {
+                    if (currentBlock.length > 0) {
+                        blocks.push(currentBlock);
+                        currentBlock = [];
+                    }
+                } else if (line) {
+                    currentBlock.push(line);
+                }
+            }
+            
+            if (currentBlock.length > 0) {
+                blocks.push(currentBlock);
+            }
+            
+            return blocks;
+        }
+
+        // 解析单个区块
+        function parseBlock(block) {
+            const html = document.createElement('div');
+            html.className = 'row';
+            
+            // 计算最大列数
+            let maxCols = 0;
+            for (let line of block) {
+                const cols = (line.match(/\｜/g) || []).length - 1;
+                maxCols = Math.max(maxCols, cols);
+            }
+            
+            // 为每列创建容器
+            for (let colIndex = 0; colIndex < maxCols; colIndex++) {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                // 收集该列的内容
+                const columnContent = [];
+                for (let line of block) {
+                    const parts = line.split('｜').slice(1, -1);
+                    if (parts[colIndex] && parts[colIndex].trim()) {
+                        columnContent.push(parts[colIndex].trim());
+                    }
+                }
+                
+                // 处理列内容
+                if (columnContent.length === 1) {
+                    col.innerHTML = formatContent(columnContent[0]);
+                } else if (columnContent.length > 1) {
+                    columnContent.forEach(content => {
+                        const div = document.createElement('div');
+                        div.innerHTML = formatContent(content);
+                        div.style.marginBottom = '5px';
+                        col.appendChild(div);
+                    });
+                }
+                
+                html.appendChild(col);
+            }
+            
+            return html;
+        }
+
+        // 格式化内容
+        function formatContent(content) {
+            // 处理控制结构
+            if (content.startsWith(':如果(')) {
+                return formatCondition(content);
+            }
+            
+            // 处理变量
+            content = content.replace(/\{([^}]+)\}/g, '<span class="variable">{$1}</span>');
+            
+            // 处理容器符号
+            content = content.replace(/\｜/g, '<span class="container">｜</span>');
+            
+            return content;
+        }
+
+        // 格式化条件
+        function formatCondition(content) {
+            // 简单的条件格式化
+            return content.replace(/:如果\(/g, '<span class="syntax-highlight">:如果(</span>')
+                         .replace(/:否则/g, '<span class="syntax-highlight">:否则</span>');
+        }
+
+        // 解析并预览
+        function parseAndPreview() {
+            const editor = document.getElementById('editor');
+            const preview = document.getElementById('preview');
+            
+            try {
+                const text = editor.value;
+                const blocks = parseLayout(text);
+                
+                preview.innerHTML = '';
+                
+                blocks.forEach(block => {
+                    const blockHtml = parseBlock(block);
+                    preview.appendChild(blockHtml);
+                });
+                
+                // 添加语法说明
+                const example = document.createElement('div');
+                example.className = 'example';
+                example.innerHTML = '<strong>解析完成！</strong> 共生成 ' + blocks.length + ' 个区块';
+                preview.appendChild(example);
+                
+            } catch (error) {
+                preview.innerHTML = '<div class="error">解析错误: ' + error.message + '</div>';
+            }
+        }
+
+        // 清空编辑器
+        function clearEditor() {
+            document.getElementById('editor').value = '';
+            document.getElementById('preview').innerHTML = '<div class="example"><strong>语法说明：</strong><br>• ｜内容｜ = 容器<br>• — = 分隔符<br>• {变量名} = 变量<br>• :如果(条件) = 判断<br>• :循环(变量 in 数据) = 循环</div>';
+        }
+
+        // 实时预览（可选）
+        let previewTimeout;
+        document.getElementById('editor').addEventListener('input', function() {
+            clearTimeout(previewTimeout);
+            previewTimeout = setTimeout(parseAndPreview, 1000);
+        });
+
+        // 初始化
+        window.onload = function() {
+            parseAndPreview();
+        };
+    </script>
+</body>
+</html>
+

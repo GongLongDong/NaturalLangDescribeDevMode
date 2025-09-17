@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据集展示demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .main-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .thumbnail-container {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: #f8f9fa;
+            overflow-x: auto;
+        }
+        
+        .thumbnail {
+            width: 100px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .thumbnail:hover {
+            border-color: #007bff;
+            transform: scale(1.05);
+        }
+        
+        .thumbnail.active {
+            border-color: #007bff;
+            box-shadow: 0 0 10px rgba(0,123,255,0.3);
+        }
+        
+        .concept-info {
+            padding: 20px;
+            background: white;
+        }
+        
+        .concept-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .concept-item {
+            flex: 1;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .concept-label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .concept-value {
+            color: #666;
+        }
+        
+        .scene-description {
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 主场景图 -->
+        <img id="mainImage" class="main-image" src="https://picsum.photos/seed/picsum/200/300" alt="当前场景">
+        
+        <!-- 缩略图容器 -->
+        <div class="thumbnail-container">
+            <img class="thumbnail active" src="https://picsum.photos/seed/picsum/200/300" alt="场景1" onclick="switchScene(0)">
+            <img class="thumbnail" src="https://picsum.photos/seed/picsum/200/301" alt="场景2" onclick="switchScene(1)">
+            <img class="thumbnail" src="https://picsum.photos/seed/picsum/200/302" alt="场景3" onclick="switchScene(2)">
+            <img class="thumbnail" src="https://picsum.photos/seed/picsum/200/303" alt="场景4" onclick="switchScene(3)">
+            <img class="thumbnail" src="https://picsum.photos/seed/picsum/200/304" alt="场景5" onclick="switchScene(4)">
+        </div>
+        
+        <!-- 概念信息 -->
+        <div class="concept-info">
+            <div class="concept-row">
+                <div class="concept-item">
+                    <div class="concept-label">音</div>
+                    <div class="concept-value" id="conceptSound">概念名称</div>
+                </div>
+                <div class="concept-item">
+                    <div class="concept-label">描述</div>
+                    <div class="concept-value" id="conceptDescription">概念描述</div>
+                </div>
+                <div class="concept-item">
+                    <div class="concept-label">缘由</div>
+                    <div class="concept-value" id="conceptReason">概念缘由</div>
+                </div>
+            </div>
+            
+            <div class="scene-description">
+                <strong>当前场景描述：</strong>
+                <span id="sceneDescription">场景描述1</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 场景数据
+        const scenes = [
+            {
+                image: "https://picsum.photos/seed/picsum/200/300",
+                description: "场景描述1 - 这是一个美丽的自然风景",
+                concept: {
+                    sound: "自然音",
+                    description: "自然风景的描述",
+                    reason: "展现自然之美"
+                }
+            },
+            {
+                image: "https://picsum.photos/seed/picsum/200/301",
+                description: "场景描述2 - 城市建筑的现代感",
+                concept: {
+                    sound: "城市音",
+                    description: "城市建筑的描述",
+                    reason: "体现现代文明"
+                }
+            },
+            {
+                image: "https://picsum.photos/seed/picsum/200/302",
+                description: "场景描述3 - 海洋的广阔与深邃",
+                concept: {
+                    sound: "海洋音",
+                    description: "海洋景观的描述",
+                    reason: "感受海洋的力量"
+                }
+            },
+            {
+                image: "https://picsum.photos/seed/picsum/200/303",
+                description: "场景描述4 - 山峦的雄伟与壮丽",
+                concept: {
+                    sound: "山峦音",
+                    description: "山峦景观的描述",
+                    reason: "体验山峦的雄伟"
+                }
+            },
+            {
+                image: "https://picsum.photos/seed/picsum/200/304",
+                description: "场景描述5 - 森林的宁静与神秘",
+                concept: {
+                    sound: "森林音",
+                    description: "森林景观的描述",
+                    reason: "感受森林的宁静"
+                }
+            }
+        ];
+
+        let currentSceneIndex = 0;
+
+        // 切换场景函数
+        function switchScene(index) {
+            currentSceneIndex = index;
+            
+            // 更新主图片
+            document.getElementById('mainImage').src = scenes[index].image;
+            
+            // 更新缩略图激活状态
+            const thumbnails = document.querySelectorAll('.thumbnail');
+            thumbnails.forEach((thumb, i) => {
+                thumb.classList.toggle('active', i === index);
+            });
+            
+            // 更新概念信息
+            document.getElementById('conceptSound').textContent = scenes[index].concept.sound;
+            document.getElementById('conceptDescription').textContent = scenes[index].concept.description;
+            document.getElementById('conceptReason').textContent = scenes[index].concept.reason;
+            
+            // 更新场景描述
+            document.getElementById('sceneDescription').textContent = scenes[index].description;
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            switchScene(0);
+        });
+    </script>
+</body>
+</html>
